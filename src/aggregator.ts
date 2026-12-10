@@ -3,7 +3,7 @@
  * 折成每会话的定长扁平记录，再按 scope 投影成状态栏快照。
  *
  * - 定时器纪律：空闲（无 running 会话）时零定时器；有 running 会话时单条
- *   1s interval 驱动速率衰减显示，转闲即停。通知统一走 250ms 尾随节流。
+ *   1s interval 驱动速率衰减显示，转闲即停。通知统一走 50ms 尾随节流。
  * - LRU：上限 MAX_SESSIONS 条，超出逐出最旧的不活跃条目。
  */
 
@@ -131,7 +131,7 @@ const EMPTY_SNAPSHOT: MeterSnapshot = {
 export interface AggregatorOptions {
   /** 测试注入的时钟；缺省 Date.now。 */
   now?: () => number;
-  /** 通知尾随节流窗口（测试可设小）；缺省 250ms。 */
+  /** 通知尾随节流窗口（测试可设小）；缺省 50ms。 */
   trailingMs?: number;
 }
 /** 定时器句柄：webview 环境为 number、node 测试环境为 Timeout 对象；
@@ -155,7 +155,7 @@ export class UsageAggregator {
 
   constructor(opts: AggregatorOptions = {}) {
     this.now = opts.now ?? (() => Date.now());
-    this.trailingMs = opts.trailingMs ?? 250;
+    this.trailingMs = opts.trailingMs ?? 50;
   }
 
   // ---------- 事件入口 ----------
@@ -403,7 +403,7 @@ export class UsageAggregator {
     this.tickTimer = null;
   }
 
-  /** 250ms 尾随节流：事件洪峰（dsh 每 chunk 一条）合并为一次通知。 */
+  /** 尾随节流：事件洪峰（dsh 每 chunk 一条）合并为一次通知。 */
   private scheduleNotify(): void {
     if (this.notifyTimer !== null) return;
     this.notifyTimer = setTimeout(() => {

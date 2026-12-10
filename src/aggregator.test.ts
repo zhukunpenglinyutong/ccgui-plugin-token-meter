@@ -10,7 +10,7 @@ import codexCumulative from "../fixtures/codex-cumulative.json";
 let clock: number;
 
 function makeAgg() {
-  return new UsageAggregator({ now: () => clock, trailingMs: 250 });
+  return new UsageAggregator({ now: () => clock, trailingMs: 50 });
 }
 
 function usage(
@@ -42,9 +42,9 @@ function done(
   } as EngineEventPayloadLike;
 }
 
-/** 推进 fake 定时器让 250ms 尾随节流的通知落地。 */
+/** 推进 fake 定时器让 50ms 尾随节流的通知落地。 */
 function flush() {
-  vi.advanceTimersByTime(300);
+  vi.advanceTimersByTime(60);
 }
 
 beforeEach(() => {
@@ -57,6 +57,19 @@ afterEach(() => {
 });
 
 describe("UsageAggregator", () => {
+  it("订阅者在 50ms 内收到用量更新", () => {
+    const agg = makeAgg();
+    const listener = vi.fn();
+    agg.subscribe(listener);
+    agg.onUsageEvent(usage("r1", pi, 10_000));
+
+    vi.advanceTimersByTime(49);
+    expect(listener).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(listener).toHaveBeenCalledTimes(1);
+    agg.dispose();
+  });
+
   it("turns 去重、steps 按报告计数、分桶求和", () => {
     const agg = makeAgg();
     agg.onUsageEvent(usage("r1", pi, 10_000));

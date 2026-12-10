@@ -83,7 +83,7 @@ pi/omp 取 rpc `message_start` 到 `message_end`（usage），其余引擎按流
 
 ## 性能设计
 
-- 聚合 O(1)/事件：定长扁平 SessionAgg，热路径零对象分配；250ms 尾随节流
+- 聚合 O(1)/事件：定长扁平 SessionAgg，热路径零对象分配；50ms 尾随节流
   合并通知（dsh 洪峰安全）。
 - 定时器纪律：空闲（无 running 会话）零定时器；有 running 会话单条 1s
   interval 驱动速率衰减显示，转闲即停。
